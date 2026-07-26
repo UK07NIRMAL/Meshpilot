@@ -1,0 +1,58 @@
+{
+  "name": "MeshPilot - Notify on Run Finished",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "workflow-run-completed",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Webhook - Run Completed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 200]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "workflow-run-failed",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Webhook - Run Failed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 400]
+    },
+    {
+      "parameters": {
+        "channel": "#meshpilot-runs",
+        "text": "=✅ MeshPilot run finished\\n*Goal:* {{$json[\"goal\"]}}\\n*Status:* {{$json[\"status\"]}}\\n*Run ID:* {{$json[\"run_id\"]}}"
+      },
+      "name": "Slack - Success",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [520, 200]
+    },
+    {
+      "parameters": {
+        "channel": "#meshpilot-runs",
+        "text": "=❌ MeshPilot run failed\\n*Goal:* {{$json[\"goal\"]}}\\n*Run ID:* {{$json[\"run_id\"]}}"
+      },
+      "name": "Slack - Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [520, 400]
+    }
+  ],
+  "connections": {
+    "Webhook - Run Completed": {
+      "main": [[{ "node": "Slack - Success", "type": "main", "index": 0 }]]
+    },
+    "Webhook - Run Failed": {
+      "main": [[{ "node": "Slack - Failure", "type": "main", "index": 0 }]]
+    }
+  },
+  "notes": "Import into n8n, point the Slack credential at your workspace, and set MeshPilot's N8N_BASE_URL to this n8n instance's base URL. MeshPilot POSTs to /webhook/workflow-run-completed and /webhook/workflow-run-failed automatically after every run — see app/services/workflow_service.py."
+}

@@ -1,0 +1,46 @@
+# --- Web framework ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+starlette==0.41.3
+
+# --- Config & validation ---
+pydantic==2.10.4
+pydantic-settings==2.7.1
+email-validator==2.2.0
+
+# --- Database ---
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+greenlet==3.1.1
+
+# --- Redis ---
+redis==5.2.1
+
+# --- Auth ---
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# --- Logging ---
+structlog==24.4.0
+
+# --- AI / agents (used from Milestone 5 onward) ---
+langgraph==0.2.60
+langchain==0.3.13
+langchain-google-genai==2.0.7
+langchain-openai==0.2.14
+# Required only outside local dev (see app/agents/graph/checkpointer.py) —
+# verify this version against whatever langgraph version you actually
+# install before deploying; this pin was not tested against a live
+# environment (no network access at build time).
+langgraph-checkpoint-postgres==2.0.13
+
+# --- Testing ---
+pytest==8.3.4
+pytest-asyncio==0.25.0
+httpx==0.28.1
+
+# --- Tool adapters (Milestone 8) ---
+# httpx above is also used directly by the Slack and GitHub adapters.
+google-auth==2.37.0
+google-api-python-client==2.155.0

@@ -1,0 +1,67 @@
+{
+  "name": "MeshPilot - Request Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "request-approval",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Webhook - Request Approval",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#meshpilot-approvals",
+        "text": "=A MeshPilot task needs your approval.\\n*Task ID:* {{$json[\"task_id\"]}}\\n*Approval ID:* {{$json[\"approval_id\"]}}",
+        "otherOptions": {
+          "attachments": [
+            {
+              "actions": [
+                { "type": "button", "text": "Approve", "value": "approved" },
+                { "type": "button", "text": "Reject", "value": "rejected" }
+              ]
+            }
+          ]
+        }
+      },
+      "name": "Slack - Ask For Approval",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.MESHPILOT_BASE_URL}}/api/v1/webhooks/n8n/approval.decided",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-MeshPilot-Secret", "value": "={{$env.MESHPILOT_WEBHOOK_SECRET}}" }]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "approval_id", "value": "={{$json[\"approval_id\"]}}" },
+            { "name": "decision", "value": "={{$json[\"action\"][\"value\"]}}" }
+          ]
+        }
+      },
+      "name": "Call Back To MeshPilot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Request Approval": {
+      "main": [[{ "node": "Slack - Ask For Approval", "type": "main", "index": 0 }]]
+    },
+    "Slack - Ask For Approval": {
+      "main": [[{ "node": "Call Back To MeshPilot", "type": "main", "index": 0 }]]
+    }
+  },
+  "notes": "This models the human-in-the-loop approval flow end to end: MeshPilot's ApprovalService POSTs to /webhook/request-approval when a task is blocked; this workflow asks in Slack; the button click (via a Slack Interactivity webhook you'd wire in n8n's Slack Trigger node in a real setup) calls back to MeshPilot's /api/v1/webhooks/n8n/approval.decided with the decision, which unblocks the task. The Slack interactivity wiring is left as a real n8n build step — this file shows the shape, not a drop-in-and-done workflow."
+}

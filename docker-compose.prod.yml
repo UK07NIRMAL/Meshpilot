@@ -1,0 +1,39 @@
+# Production overlay: adds restart policies and forces safe defaults
+# on the backend. Usage:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Secrets (SECRET_KEY, DB password, GOOGLE_CLIENT_SECRET, etc.) should
+# come from your platform's secret manager / a real `.env` that is
+# NOT committed — see backend/.env.example and DEPLOYMENT.md.
+#
+# NOTE ON PORTS: Compose's merge behavior for list-type keys like
+# `ports` and `volumes` differs across Compose CLI versions (some
+# versions concatenate across files rather than replace), so this
+# file deliberately does NOT try to remove the Postgres/Redis port
+# mappings or the backend bind-mount defined in docker-compose.yml —
+# that's more reliably done by editing docker-compose.yml directly
+# for a locked-down deployment, or by firewalling those ports at the
+# network/security-group level. Verify with `docker compose config`
+# against your installed Compose version before trusting this file
+# in a real deployment.
+
+services:
+  postgres:
+    restart: unless-stopped
+
+  redis:
+    restart: unless-stopped
+
+  n8n:
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      LOG_JSON: "true"
+
+  frontend:
+    restart: unless-stopped
